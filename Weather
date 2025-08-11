@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Conference Weather</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #0c264c; color: white; padding: 10px; }
+  .day { margin-bottom: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px; }
+  .date { font-weight: bold; }
+</style>
+</head>
+<body>
+<h3>Conference Weather</h3>
+<div id="weather"></div>
+<script>
+const apiKey = "cab495e64c488e93e15614c29edfe777"; // from OpenWeatherMap
+const city = "Tempe"; // your location
+const targetDates = ["2025-09-10", "2025-09-11"]; // YYYY-MM-DD format
+
+fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=imperial&appid=${apiKey}`)
+.then(res => res.json())
+.then(data => {
+    const forecastEl = document.getElementById('weather');
+    const dailyData = {};
+    data.list.forEach(item => {
+        const date = item.dt_txt.split(" ")[0];
+        if (targetDates.includes(date)) {
+            if (!dailyData[date]) dailyData[date] = [];
+            dailyData[date].push(item.main.temp);
+        }
+    });
+    for (let date in dailyData) {
+        const avgTemp = (dailyData[date].reduce((a,b) => a+b, 0) / dailyData[date].length).toFixed(1);
+        forecastEl.innerHTML += `<div class="day"><div class="date">${date}</div>Temp: ${avgTemp}°F</div>`;
+    }
+});
+</script>
+</body>
+</html>
